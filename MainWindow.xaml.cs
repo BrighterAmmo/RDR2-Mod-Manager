@@ -79,6 +79,7 @@ public partial class MainWindow : Window
             }), DispatcherPriority.Loaded);
 
         _modMenu = BuildModMenu();
+        LanguageButton.ContextMenu = BuildLanguageMenu();
         UpdateThemeButton();
         UpdateLanguageButton();
         Loc.Changed += OnLanguageChanged;
@@ -87,8 +88,27 @@ public partial class MainWindow : Window
     }
 
     private void LanguageButton_Click(object sender, RoutedEventArgs e)
+        => LanguageButton.ContextMenu.IsOpen = true;
+
+    private ContextMenu BuildLanguageMenu()
     {
-        Loc.Toggle();
+        var menu = new ContextMenu { PlacementTarget = LanguageButton, Placement = PlacementMode.Bottom };
+        foreach (var language in Loc.Languages)
+        {
+            var item = new MenuItem
+            {
+                Header = language.Name,
+                IsCheckable = true,
+                Tag = language.Code
+            };
+            item.Click += (_, _) =>
+            {
+                item.IsChecked = true;
+                Loc.SetLanguage(language.Code);
+            };
+            menu.Items.Add(item);
+        }
+        return menu;
     }
 
     private void OnLanguageChanged()
@@ -102,8 +122,9 @@ public partial class MainWindow : Window
 
     private void UpdateLanguageButton()
     {
-        LanguageButton.Content = Loc.IsEnglish ? "中文" : "EN";
-        LanguageButton.ToolTip = Loc.IsEnglish ? Loc.T("切换到中文") : Loc.T("切换到英文");
+        LanguageButton.Content = Loc.Languages.First(option => option.Code == Loc.Language).Label;
+        foreach (MenuItem item in LanguageButton.ContextMenu.Items)
+            item.IsChecked = (string)item.Tag == Loc.Language;
     }
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e)

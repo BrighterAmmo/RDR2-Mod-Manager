@@ -3,10 +3,18 @@ using System.Windows;
 
 namespace Rdr2ModManager.Services;
 
-public static class Loc
+public static partial class Loc
 {
+    public static IReadOnlyList<(string Code, string Name, string Label)> Languages { get; } =
+        Array.AsReadOnly(new[]
+        {
+            ("zh", "中文", "中文"),
+            ("en", "English", "EN"),
+            ("pt-BR", "Português (Brasil)", "PT-BR")
+        });
+
     public static string Language { get; private set; } = "zh";
-    public static bool IsEnglish => Language == "en";
+    public static string ListSeparator => Language == "zh" ? "、" : ", ";
 
     public static event Action? Changed;
 
@@ -155,8 +163,6 @@ public static class Loc
         ["拖动中"] = "Dragging",
         ["切换到黑夜模式"] = "Switch to dark mode",
         ["切换到明亮模式"] = "Switch to light mode",
-        ["切换到英文"] = "Switch to English",
-        ["切换到中文"] = "Switch to Chinese",
 
         // ---- deployment / scanning messages ----
         ["游戏目录不存在，无法部署。"] = "Game folder does not exist; cannot deploy.",
@@ -316,13 +322,28 @@ public static class Loc
         ["棕色"] = "Brown",
         ["灰色"] = "Gray",
         ["已恢复“{0}”的默认颜色。"] = "Restored the default color for \"{0}\".",
-        ["已把“{0}”设为{1}。"] = "Set the color of \"{0}\" to {1}."
+        ["已把“{0}”设为{1}。"] = "Set the color of \"{0}\" to {1}.",
+
+        // ---- additional display labels and scan notices ----
+        ["LML 模组 {0}"] = "LML mod {0}",
+        ["游戏 lml"] = "Game lml",
+        ["游戏根目录"] = "Game root",
+        ["发现重复脚本 {0}，已忽略旧的禁用副本。"] = "Duplicate script {0}: ignored the old disabled copy.",
+        ["发现重复脚本：{0}"] = "Duplicate script: {0}",
+        ["发现重复脚本 {0}，已忽略：{1}"] = "Duplicate script {0}: ignored {1}",
+        ["mods.xml 的加载顺序与看板分类布局不一致，已按看板重排；点击“保存更改”后写入。"] = "The load order in mods.xml differed from the board and was reordered to match. Click “Save changes” to write it to disk.",
+        ["<时间戳>"] = "<timestamp>",
+        ["全"] = "A",
+        ["禁"] = "D",
+        ["未"] = "U",
+        ["分"] = "C",
     };
 
     public static string T(string zh)
     {
-        if (!IsEnglish) return zh;
-        return En.TryGetValue(zh, out var en) ? en : zh;
+        if (Language == "pt-BR" && PtBr.TryGetValue(zh, out var pt))
+            return pt;
+        return Language != "zh" && En.TryGetValue(zh, out var en) ? en : zh;
     }
 
     public static string F(string zh, params object?[] args)
@@ -334,7 +355,8 @@ public static class Loc
 
     public static void Apply(string? language)
     {
-        Language = string.Equals(language, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "zh";
+        Language = Languages.FirstOrDefault(option =>
+            string.Equals(option.Code, language, StringComparison.OrdinalIgnoreCase)).Code ?? "zh";
         var app = Application.Current;
         if (app == null) return;
 
@@ -359,12 +381,12 @@ public static class Loc
         Changed?.Invoke();
     }
 
-    public static void Toggle()
+    public static void SetLanguage(string language)
     {
-        var next = IsEnglish ? "zh" : "en";
-        Apply(next);
+        if (string.Equals(Language, language, StringComparison.OrdinalIgnoreCase)) return;
+        Apply(language);
         var config = ConfigService.Load();
-        config.Language = next;
+        config.Language = Language;
         ConfigService.Save(config);
     }
 }

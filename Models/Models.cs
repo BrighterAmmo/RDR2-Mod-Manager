@@ -33,8 +33,10 @@ public sealed class ModItem : INotifyPropertyChanged
     public string FileName { get; set; } = "";
     public string AsiDirectory { get; init; } = "";
     public string AsiLocation { get; init; } = "";
+    public bool ShowGameRootAsiLocation { get; init; }
     public string LmlDirectory { get; init; } = "";
     public string LocationPrefix { get; init; } = "lml";
+    public bool ShowGameLmlLocation { get; init; }
     public string ContainerPath { get; set; } = "";
     public List<ModItem> AsiParts { get; } = new();
     public List<OptionalComponent> OptionalParts { get; } = new();
@@ -52,7 +54,7 @@ public sealed class ModItem : INotifyPropertyChanged
     public List<string> Requires { get; } = new();
     public List<string> MissingPrereqs { get; } = new();
     public bool HasMissingPrereq => MissingPrereqs.Count > 0;
-    public string PrereqSummary => string.Join("、", MissingPrereqs);
+    public string PrereqSummary => string.Join(Loc.ListSeparator, MissingPrereqs);
 
     private bool _isNew;
     public bool IsNew
@@ -147,12 +149,22 @@ public sealed class ModItem : INotifyPropertyChanged
     public string OrderDisplay => Kind == ModKind.Lml ? OrderIndex.ToString() : "—";
     public string AuthorDisplay => string.IsNullOrWhiteSpace(Author) ? "—" : Author;
     public string VersionDisplay => string.IsNullOrWhiteSpace(Version) ? "—" : Version;
-    public string AsiPartsText => string.Join("、", AsiParts.Select(p => p.FileName));
-    public string SubLabel => Kind == ModKind.Lml
-        ? IsMixed
-            ? $"{LocationPrefix}/{Folder} + {AsiPartsText}"
-            : $"{LocationPrefix}/{Folder}"
-        : string.IsNullOrEmpty(AsiLocation) ? FileName : $"{AsiLocation}/{FileName}";
+    public string AsiPartsText => string.Join(Loc.ListSeparator, AsiParts.Select(p => p.FileName));
+    public string SubLabel
+    {
+        get
+        {
+            if (Kind == ModKind.Lml)
+            {
+                var location = ShowGameLmlLocation ? Loc.T("游戏 lml") : LocationPrefix;
+                var label = $"{location}/{Folder}";
+                return IsMixed ? $"{label} + {AsiPartsText}" : label;
+            }
+
+            var asiLocation = ShowGameRootAsiLocation ? Loc.T("游戏根目录") : AsiLocation;
+            return string.IsNullOrEmpty(asiLocation) ? FileName : $"{asiLocation}/{FileName}";
+        }
+    }
 
     public string SizeLabel
     {
@@ -176,6 +188,8 @@ public sealed class ModItem : INotifyPropertyChanged
         OnPropertyChanged(nameof(StatusLabel));
         OnPropertyChanged(nameof(ConflictLabel));
         OnPropertyChanged(nameof(OptionalSummary));
+        OnPropertyChanged(nameof(PrereqSummary));
+        OnPropertyChanged(nameof(SubLabel));
     }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)
@@ -213,7 +227,7 @@ public sealed class CategoryColumn : INotifyPropertyChanged
     public required IReadOnlyList<ModItem> Mods { get; init; }
     public int Count => Mods.Count;
     public string CountText => Count.ToString();
-    public string Glyph => IsUncategorized ? "未" : string.IsNullOrWhiteSpace(Name) ? "分" : Name[..1];
+    public string Glyph => IsUncategorized ? Loc.T("未") : string.IsNullOrWhiteSpace(Name) ? Loc.T("分") : Name[..1];
     public bool IsEmpty => Mods.Count == 0;
     public bool HasMods => Mods.Count > 0;
 
@@ -327,7 +341,7 @@ public sealed class CategoryModel : INotifyPropertyChanged
     }
 
     public HashSet<string> ModIds { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public string Glyph => string.IsNullOrWhiteSpace(Name) ? "分" : Name[..1];
+    public string Glyph => string.IsNullOrWhiteSpace(Name) ? Loc.T("分") : Name[..1];
 }
 
 public sealed class SidebarEntry : INotifyPropertyChanged
