@@ -1,0 +1,80 @@
+[quote]Before pasting: upload imgs/screenshot.png in the mod's Images tab, copy its image address, and replace the placeholder URL below. Then delete this note.[/quote]
+
+[center][size=6][b]RDR2 Mod Manager[/b][/size]
+[size=3]A lightweight mod manager for Red Dead Redemption 2 — LML + ASI[/size][/center]
+
+[center][img]https://staticdelivery.nexusmods.com/images/REPLACE_WITH_YOUR_IMAGE.png[/img][/center]
+
+A portable, single-file manager for Red Dead Redemption 2 mods. Organize mods on a category board, and the board layout becomes your LML load order. Saving writes [font=Courier New]mods.xml[/font], toggles ASI files, and deploys mods from a custom library into the game folder — with automatic backups and rollback.
+
+No installer. No .NET install required. Your mod source files are never deleted.
+
+[size=5][b]Features[/b][/size]
+[list]
+[*][b]Category board[/b] — one column per category. Drag mods between columns, reorder within a column, drag whole columns to rearrange categories. Categories support custom colors, renaming, and deletion (deleted categories send their mods back to Uncategorized).
+[*][b]Load order = board order[/b] — left to right, top to bottom. Written to [font=Courier New]mods.xml[/font] on save and remembered across restarts.
+[*][b]Automatic backups & rollback[/b] — [font=Courier New]mods.xml[/font] and any overwritten game files are backed up first; disabling or uninstalling a mod rolls back what it deployed.
+[*][b]Custom mod library[/b] — keep mods outside the game folder (e.g. F:\Games\ModLibrary). Enabled mods are deployed into the game's lml directory, keeping the installation clean.
+[*][b]ASI management[/b] — detects .asi files in the game root and ASI folders; toggles them by renaming .asi / .asi.disabled. A folder containing both LML and ASI content becomes one "LML+ASI" entry with a single checkbox.
+[*][b]Profiles[/b] — save the current enabled set, then apply, overwrite, rename or delete profiles. Mods are untouched.
+[*][b]Prerequisite checking[/b] — mark prerequisites per mod; missing ones are highlighted in the list.
+[*][b]Optional components[/b] — tick a mod's optional parts (presets, patches, etc.) individually; choices are remembered.
+[*][b]Conflict detection[/b] — flags enabled mods that ship files at the same path; "Check conflicts" lists the groups.
+[*][b]Search & sort[/b] — search by name, author or folder; re-sort a category A–Z.
+[*][b]Light / dark theme, English / 简体中文 UI[/b]
+[*][b]Safe uninstall[/b] — uninstalled mods go to a trash folder next to the exe, not into the void.
+[/list]
+
+[size=5][b]How it works[/b][/size]
+[b]1. Scan[/b] — reads the game folder (must contain RDR2.exe), the game's lml folder, and optionally a separate mod library. A folder with lml/install.xml is one LML mod; a .asi file is one ASI mod.
+[b]2. Arrange[/b] — board position decides order. Categories live only in the manager config, never in game files.
+[b]3. Save[/b] — normalizes order from the board, writes the LML load order to lml/mods.xml, renames ASI files by checkbox, deploys enabled library mods into lml/<mod>/, and records everything in deploy_manifest.json for rollback.
+[b]4. Protect[/b] — backs up originals before each overwrite; warns you to quit the game first, since LML may rewrite mods.xml on exit.
+
+[size=5][b]Quick start[/b][/size]
+[b]1.[/b] Download RDR2 Mod Manager.exe from the Files tab and run it from any folder.
+[b]2.[/b] Select your game folder (the one containing RDR2.exe).
+[b]3.[/b] Select the mods folder — the game's lml by default, or a separate library. It cannot be the game root or the lml folder directly under it.
+[b]4.[/b] Tick mods to enable, drag to organize.
+[b]5.[/b] Click Save changes and launch the game.
+
+[b]Requirements:[/b] Lenny's Mod Loader (LML) installed in the game; ASI mods also need an ASI loader (ScriptHookRDR2 / dinput8). This tool only manages mods — it does not bundle or install them.
+
+[size=5][b]Data & safety[/b][/size]
+All manager data stays next to the exe:
+[list]
+[*][font=Courier New]manager_config.json[/font] — folders, categories, profiles, order, theme, language
+[*][font=Courier New]backups/[/font] — backups taken before overwriting mods.xml and game files
+[*][font=Courier New]deploy_manifest.json[/font] — deployed files, used for rollback
+[*][font=Courier New]trash/[/font] — staged uninstalls, safe to clear manually
+[/list]
+Your mod sources are never deleted. Game files are backed up before modification.
+
+[size=5][b]Building from source[/b][/size]
+Requires Windows 10/11 x64 and the .NET 10 SDK.
+[code]dotnet publish Rdr2ModManager.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o out[/code]
+Output: out/Rdr2ModManager.exe — a single self-contained file. Source is on GitHub (see the mod page links).
+
+[size=5][b]FAQ[/b][/size]
+[b]No mods detected?[/b]
+Check that the game folder contains RDR2.exe; LML mods live at <mods folder>/<mod name>/lml/install.xml; ASI mods go in the game root or an ASI folder.
+
+[b]Saved, but nothing changed in-game?[/b]
+Make sure LML is installed, ASI mods need an ASI loader, and restart the game. Some mods also need ScriptHook or extra prerequisites.
+
+[b]Still prompted about unsaved changes when closing?[/b]
+Any board layout change counts as unsaved. After a successful save the dot disappears.
+
+[b]Where do uninstalled mods go?[/b]
+The trash folder next to the exe, grouped by timestamp.
+
+[b]Why can't the mods folder be the game root?[/b]
+To avoid scanning, deploying into, or uninstalling the whole game install as a mod library.
+
+[size=5][b]Disclaimer[/b][/size]
+Unofficial tool, not affiliated with Rockstar Games, Take-Two Interactive or Lenny's Mod Loader. No game or mod files are included. A legally owned copy of Red Dead Redemption 2 is required. Mods remain subject to their authors' terms.
+
+[size=5][b]License[/b][/size]
+MIT — free to use, modify and redistribute (including commercially) with the copyright notice kept.
+
+[center][size=2]Thanks to Lenny's Mod Loader, ScriptHookRDR2 and the RDR2 modding community.[/size][/center]

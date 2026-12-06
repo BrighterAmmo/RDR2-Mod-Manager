@@ -1,0 +1,14 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+
+# 个人数据与运行产物
+manager_config.json
+deploy_manifest.json
+backups/
+trash/
+
+# 发布产物（建议通过 Releases 分发）
+RDR2 Mod Manager.exe
