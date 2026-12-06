@@ -17,7 +17,7 @@
     <sys:String x:Key="S.EnableSelected">Ativar selecionados</sys:String>
     <sys:String x:Key="S.DisableSelected">Desativar selecionados</sys:String>
     <sys:String x:Key="S.Board">Painel de mods</sys:String>
-    <sys:String x:Key="S.BoardHint">A ordem do LML segue as colunas da esquerda para a direita e os mods de cima para baixo. Arraste para reorganizar.</sys:String>
+    <sys:String x:Key="S.BoardHint">Ordem LML: esquerda → direita, cima → baixo. Arraste para mover.</sys:String>
     <sys:String x:Key="S.CheckConflicts">Verificar conflitos</sys:String>
     <sys:String x:Key="S.CheckConflictsTip">Procurar arquivos com nomes iguais nos mods ativos</sys:String>
     <sys:String x:Key="S.SortAZ">Nome A–Z</sys:String>
