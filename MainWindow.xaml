@@ -247,6 +247,7 @@
                                                                                    Foreground="{DynamicResource TextDim}"
                                                                                    TextTrimming="CharacterEllipsis"
                                                                                    Margin="0,2,0,0" />
+                                                                        <TextBlock x:Name="PrereqText" Text="{Binding PrereqLabel}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Danger}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" Visibility="Collapsed" />
                                                                     </StackPanel>
 
                                                                     <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -314,6 +315,7 @@
                                                                 <DataTrigger Binding="{Binding HasMissingPrereq}" Value="True">
                                                                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource DangerSoft}" />
                                                                     <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Danger}" />
+                                                                    <Setter TargetName="PrereqText" Property="Visibility" Value="Visible" />
                                                                 </DataTrigger>
                                                             </DataTemplate.Triggers>
                                                         </DataTemplate>

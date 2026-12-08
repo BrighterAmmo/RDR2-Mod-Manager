@@ -56,6 +56,9 @@ public sealed class ModItem : INotifyPropertyChanged
     public bool HasMissingPrereq => MissingPrereqs.Count > 0;
     public string PrereqSummary => string.Join(Loc.ListSeparator, MissingPrereqs);
 
+    // 看板行内的红色提示文字；为空表示没有缺失前置。
+    public string PrereqLabel => HasMissingPrereq ? Loc.T("缺少前置：") + PrereqSummary : "";
+
     private bool _isNew;
     public bool IsNew
     {
@@ -103,6 +106,7 @@ public sealed class ModItem : INotifyPropertyChanged
         MissingPrereqs.AddRange(missing);
         OnPropertyChanged(nameof(HasMissingPrereq));
         OnPropertyChanged(nameof(PrereqSummary));
+        OnPropertyChanged(nameof(PrereqLabel));
     }
 
     private bool _isEnabled;

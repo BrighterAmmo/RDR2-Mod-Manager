@@ -715,6 +715,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         foreach (var mod in _allMods)
         {
+            // 只有已启用（会实际加载）的模组才提示缺少前置；
+            // 取消勾选后立即清除红色，避免“已禁用却还在报警”。
+            if (!mod.IsEnabled)
+            {
+                mod.SetMissingPrereqs(Array.Empty<string>());
+                RefreshIssueTip(mod);
+                continue;
+            }
+
             var missing = new List<string>();
             void CheckMatch(string requirement, ModItem? match)
             {

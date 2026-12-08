@@ -283,6 +283,8 @@ public sealed class GameModService
         result.Mods.AddRange(sortedLml);
         result.Mods.AddRange(asiMods);
         AssignLibraryContainers(result.Mods, _customRoot);
+        if (!string.IsNullOrWhiteSpace(customRoot))
+            DetectNamespaceDependencies(result.Mods);
         return result;
     }
 
@@ -352,6 +354,72 @@ public sealed class GameModService
     private static bool IsOptionalName(string name)
         => name.Contains("optional", StringComparison.OrdinalIgnoreCase) ||
            name.Contains("可选", StringComparison.Ordinal);
+
+    // 基础模组会把插件资源放在自己的命名空间目录里（如 PNA 的 lml/-1907-），
+    // 插件模组则在容器根目录放同名文件夹；同名目录说明前者是后者的前置。
+    private static void DetectNamespaceDependencies(List<ModItem> mods)
+    {
+        var owners = new Dictionary<string, ModItem>(StringComparer.OrdinalIgnoreCase);
+        var ambiguous = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var mod in mods.Where(m =>
+                     m.Kind == ModKind.Lml &&
+                     m.LmlDirectory.Length > 0 &&
+                     Path.GetFileName(TrimPath(m.LmlDirectory)).Equals("lml", StringComparison.OrdinalIgnoreCase)))
+        {
+            foreach (var directory in SafeDirectories(mod.LmlDirectory))
+            {
+                var name = Path.GetFileName(directory);
+                if (!IsNamespaceFolder(name)) continue;
+
+                if (owners.TryGetValue(name, out var existing))
+                {
+                    if (!string.Equals(existing.Id, mod.Id, StringComparison.OrdinalIgnoreCase))
+                        ambiguous.Add(name);
+                    continue;
+                }
+
+                owners[name] = mod;
+            }
+        }
+
+        if (owners.Count == 0) return;
+
+        foreach (var mod in mods.Where(m => m.ContainerPath.Length > 0))
+        {
+            foreach (var directory in SafeDirectories(mod.ContainerPath))
+            {
+                var name = Path.GetFileName(directory);
+                if (ambiguous.Contains(name)) continue;
+                if (!owners.TryGetValue(name, out var owner)) continue;
+                if (ReferenceEquals(owner, mod)) continue;
+                if (mod.Requires.Any(r =>
+                        string.Equals(r, owner.Name, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(r, owner.Folder, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+
+                mod.Requires.Add(string.IsNullOrWhiteSpace(owner.Name) ? owner.Folder : owner.Name);
+            }
+        }
+    }
+
+    private static readonly HashSet<string> GenericLmlFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "lml", "stream", "streams", "meta", "models", "model", "textures", "assets", "addon", "addons",
+        "optional", "dlc", "update", "platform", "common", "audio", "anim", "animation", "animations",
+        "scripts", "script", "data", "ymap", "ytyp", "ybn", "yft", "ydr", "ytd", "levels", "maps", "map",
+        "terrain", "collisions", "collision", "peds", "weapons", "props", "config", "cfg", "ini", "docs",
+        "backup", "backups", "temp", "trash", "vfs"
+    };
+
+    private static bool IsNamespaceFolder(string name)
+        => name.Length > 0 && !IsOptionalName(name) && !GenericLmlFolders.Contains(name);
+
+    private static IEnumerable<string> SafeDirectories(string path)
+    {
+        try { return Directory.GetDirectories(path); }
+        catch { return Array.Empty<string>(); }
+    }
 
     private static void MergeContainerMods(List<ModItem> lmlMods, List<ModItem> asiMods, string customRoot)
     {

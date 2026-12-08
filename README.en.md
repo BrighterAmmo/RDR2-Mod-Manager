@@ -19,7 +19,7 @@ A single portable exe with the .NET runtime bundled — no installer, and no cha
 - **Custom mod library**: point the mods folder at a library outside the game (e.g. `F:\Games\ModLibrary`). Enabled mods are deployed into the game's `lml` directory, keeping the game installation clean.
 - **ASI management**: detects `.asi` files in the game root and ASI directories and toggles them by renaming `.asi` ↔ `.asi.disabled`. A mod folder containing both LML and ASI content is merged into a single "LML+ASI" entry with one checkbox.
 - **Profiles**: save the current enabled set as a profile, then apply, overwrite, rename, or delete profiles at any time. Mods themselves are untouched.
-- **Prerequisite checking**: mark prerequisites for a mod manually; mods with missing prerequisites are highlighted so you don't find out in-game.
+- **Prerequisite checking**: namespace dependencies in the mod folders are detected automatically (e.g. PNA's `-1907-` folder maps to "Project New Austin: 1907"), and you can still mark prerequisites manually; a mod with a missing or disabled prerequisite is highlighted in red on the board with the missing item listed, so you don't find out in-game.
 - **Optional components**: when a mod ships optional parts (quality presets, compatibility patches, etc.), tick them individually in the details panel; selections are remembered.
 - **Conflict detection**: checks whether enabled mods contain files with the same path. The conflict count is shown on each mod, and "Check conflicts" lists the groups.
 - **Search and sort**: search by name, author, or folder; re-sort the current category A–Z by name.
