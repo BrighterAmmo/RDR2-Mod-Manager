@@ -511,11 +511,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var asiCount = _allMods.Count(m => m.HasAsiPart);
 
         Sidebar.Add(new SidebarEntry { IsHeader = true, Title = Loc.T("视图") });
-        AddSidebarEntry(ViewKeys.All, Loc.T("全部模组"), "全", AccentBrush, ThemeService.GetBrush("SoftAll"), _allMods.Count);
+        AddSidebarEntry(ViewKeys.All, Loc.T("全部模组"), Loc.T("全"), AccentBrush, ThemeService.GetBrush("SoftAll"), _allMods.Count);
         AddSidebarEntry(ViewKeys.Lml, Loc.T("LML 模组"), "L", LmlBrush, ThemeService.GetBrush("SoftLml"), lmlCount);
         AddSidebarEntry(ViewKeys.Asi, Loc.T("ASI 脚本"), "A", AsiBrush, ThemeService.GetBrush("SoftAsi"), asiCount);
-        AddSidebarEntry(ViewKeys.Disabled, Loc.T("已禁用"), "禁", DangerBrush, ThemeService.GetBrush("SoftDanger"), _allMods.Count(m => !m.IsEnabled));
-        AddSidebarEntry(ViewKeys.Uncategorized, Loc.T("未分类"), "未", MutedBrush, ThemeService.GetBrush("SoftMuted"), _allMods.Count(m => GetCategoryOf(m) == null));
+        AddSidebarEntry(ViewKeys.Disabled, Loc.T("已禁用"), Loc.T("禁"), DangerBrush, ThemeService.GetBrush("SoftDanger"), _allMods.Count(m => !m.IsEnabled));
+        AddSidebarEntry(ViewKeys.Uncategorized, Loc.T("未分类"), Loc.T("未"), MutedBrush, ThemeService.GetBrush("SoftMuted"), _allMods.Count(m => GetCategoryOf(m) == null));
 
         Sidebar.Add(new SidebarEntry { IsHeader = true, Title = Loc.T("自定义分类") });
         foreach (var category in Categories)
@@ -795,7 +795,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         var lines = groups.Take(14).Select(g =>
-            $"{g.Path}  ←  {string.Join(Loc.IsEnglish ? ", " : "、", g.Mods.Select(m => m.Name).Distinct(StringComparer.OrdinalIgnoreCase))}");
+            $"{g.Path}  ←  {string.Join(Loc.ListSeparator, g.Mods.Select(m => m.Name).Distinct(StringComparer.OrdinalIgnoreCase))}");
         var more = groups.Count > 14 ? Loc.F("\n… 另有 {0} 组", groups.Count - 14) : "";
         DialogWindow.Info(Owner, "检查模组冲突",
             Loc.F("已启用模组之间共发现 {0} 组同名文件冲突：\n\n{1}{2}\n\n同名文件通常由加载顺序靠后的模组覆盖；相关模组已在看板中标记。",
@@ -1388,7 +1388,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (_selection.Count == 0) return;
         var count = _selection.Count;
-        var trashPath = Path.Combine(AppContext.BaseDirectory, "trash", "<时间戳>");
+        var trashPath = Path.Combine(AppContext.BaseDirectory, "trash", Loc.T("<时间戳>"));
         var message = Loc.F(
             "确定卸载 {0} 个模组吗？\n\n" +
             "· LML 模组：整个模组文件夹会被移动\n" +

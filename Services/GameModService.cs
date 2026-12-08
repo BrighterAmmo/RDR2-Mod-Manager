@@ -176,7 +176,7 @@ public sealed class GameModService
                 if (!seenFolders.Add(folder))
                 {
                     result.Warnings.Add(Loc.F("{0} 同时存在于多个 lml 目录，已使用 {1} 中的副本。",
-                        Loc.IsEnglish ? $"LML mod {folder}" : $"LML 模组 {folder}", dir));
+                        Loc.F("LML 模组 {0}", folder), dir));
                     continue;
                 }
 
@@ -190,9 +190,8 @@ public sealed class GameModService
                     StringComparison.OrdinalIgnoreCase);
 
                 var locationPrefix = "lml";
-                if (string.Equals(dir, _gameLmlDir, StringComparison.OrdinalIgnoreCase))
-                    locationPrefix = mergesGameLml ? "游戏 lml" : "lml";
-                else if (!string.Equals(dir, ModsDir, StringComparison.OrdinalIgnoreCase))
+                var inGameLml = string.Equals(dir, _gameLmlDir, StringComparison.OrdinalIgnoreCase);
+                if (!inGameLml && !string.Equals(dir, ModsDir, StringComparison.OrdinalIgnoreCase))
                     locationPrefix = Path.GetRelativePath(AsiDir, dir).Replace('\\', '/');
 
                 var mod = new ModItem
@@ -204,6 +203,7 @@ public sealed class GameModService
                     FullPath = directory,
                     LmlDirectory = dir,
                     LocationPrefix = locationPrefix,
+                    ShowGameLmlLocation = inGameLml && mergesGameLml,
                     Name = string.IsNullOrWhiteSpace(meta.Name) ? folder : meta.Name!,
                     Author = meta.Author ?? "",
                     Version = meta.Version ?? "",
@@ -542,12 +542,12 @@ public sealed class GameModService
                 {
                     if (enabled && !previous.Enabled)
                     {
-                        warnings.Add($"发现重复脚本 {fileName}，已忽略旧的禁用副本。");
+                        warnings.Add(Loc.F("发现重复脚本 {0}，已忽略旧的禁用副本。", fileName));
                         found[baseName] = (fileName, true);
                     }
                     else
                     {
-                        warnings.Add($"发现重复脚本：{fileName}");
+                        warnings.Add(Loc.F("发现重复脚本：{0}", fileName));
                     }
                     continue;
                 }
@@ -559,7 +559,7 @@ public sealed class GameModService
             {
                 if (merged.ContainsKey(pair.Key))
                 {
-                    warnings.Add($"发现重复脚本 {pair.Key}，已忽略：{Path.Combine(dir, pair.Value.FileName)}");
+                    warnings.Add(Loc.F("发现重复脚本 {0}，已忽略：{1}", pair.Key, Path.Combine(dir, pair.Value.FileName)));
                     continue;
                 }
                 merged[pair.Key] = (dir, pair.Value.FileName, pair.Value.Enabled);
@@ -573,13 +573,12 @@ public sealed class GameModService
                 long size = 0;
                 try { size = new FileInfo(path).Length; } catch { }
 
-                var location = "";
-                if (!string.Equals(pair.Value.Dir, AsiDir, StringComparison.OrdinalIgnoreCase))
-                {
-                    location = string.Equals(pair.Value.Dir, GameDir, StringComparison.OrdinalIgnoreCase)
-                        ? "游戏根目录"
-                        : Path.GetRelativePath(AsiDir, pair.Value.Dir).Replace('\\', '/');
-                }
+                var inPrimaryAsiDir = string.Equals(pair.Value.Dir, AsiDir, StringComparison.OrdinalIgnoreCase);
+                var showGameRoot = !inPrimaryAsiDir &&
+                    string.Equals(pair.Value.Dir, GameDir, StringComparison.OrdinalIgnoreCase);
+                var location = inPrimaryAsiDir || showGameRoot
+                    ? ""
+                    : Path.GetRelativePath(AsiDir, pair.Value.Dir).Replace('\\', '/');
 
                 return new ModItem
                 {
@@ -590,6 +589,7 @@ public sealed class GameModService
                     FullPath = path,
                     AsiDirectory = pair.Value.Dir,
                     AsiLocation = location,
+                    ShowGameRootAsiLocation = showGameRoot,
                     Name = pair.Key,
                     IsEnabled = pair.Value.Enabled,
                     SizeBytes = size
