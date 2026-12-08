@@ -20,6 +20,8 @@
     <sys:String x:Key="S.BoardHint">Columns left to right and rows top to bottom define LML load order · drag mods to change column or order</sys:String>
     <sys:String x:Key="S.CheckConflicts">Check conflicts</sys:String>
     <sys:String x:Key="S.CheckConflictsTip">Scan enabled mods for files with the same name</sys:String>
+    <sys:String x:Key="S.Refresh">Refresh</sys:String>
+    <sys:String x:Key="S.RefreshTip">Rescan the mods folder to pick up newly added mods</sys:String>
     <sys:String x:Key="S.SortAZ">Name A→Z</sys:String>
     <sys:String x:Key="S.SortAZTip">Sort LML mods by name inside each column</sys:String>
     <sys:String x:Key="S.Profiles">Mod packs</sys:String>

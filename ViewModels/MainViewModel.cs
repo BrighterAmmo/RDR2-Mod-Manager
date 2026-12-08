@@ -416,8 +416,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    private void Reload()
+    // 一次重扫相对上一次识别结果的差异，用于「刷新」按钮的反馈。
+    private sealed record ReloadSummary(int Added, int Removed)
     {
+        public static ReloadSummary Empty { get; } = new(0, 0);
+        public bool HasChanges => Added > 0 || Removed > 0;
+    }
+
+    private ReloadSummary Reload()
+    {
+        var previousIds = _allMods.Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var warnings = new List<string>();
         _allMods = new List<ModItem>();
         _lmlOrder = new List<ModItem>();
@@ -467,6 +475,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
             SetStatus(_isCustomModsDir
                 ? Loc.F("已识别 {0} 个模组（LML {1} / ASI {2}）。保存时会同步部署到游戏目录。", _allMods.Count, _lmlOrder.Count, _allMods.Count - _lmlOrder.Count)
                 : Loc.F("已识别 {0} 个模组（LML {1} / ASI {2}）。", _allMods.Count, _lmlOrder.Count, _allMods.Count - _lmlOrder.Count), MutedBrush);
+
+        var currentIds = _allMods.Select(m => m.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return new ReloadSummary(currentIds.Count(id => !previousIds.Contains(id)),
+            previousIds.Count(id => !currentIds.Contains(id)));
     }
 
     private void Mod_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -1203,8 +1215,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 "刷新会丢弃尚未保存的勾选与排序更改，是否继续？", "刷新"))
             return;
 
-        Reload();
-        SetStatus("已重新扫描模组。", MutedBrush);
+        var summary = Reload();
+        if (summary.Added > 0)
+            SetStatus(Loc.F("已重新扫描：发现 {0} 个新模组（默认不勾选，标记为“新”）。", summary.Added), SuccessBrush);
+        else if (summary.Removed > 0)
+            SetStatus(Loc.F("已重新扫描：{0} 个模组已不在目录中。", summary.Removed), WarningBrush);
+        else
+            SetStatus(Loc.T("已重新扫描模组，没有发现变化。"), MutedBrush);
     }
 
     private async Task StartGameAsync()

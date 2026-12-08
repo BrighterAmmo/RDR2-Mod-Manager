@@ -20,6 +20,8 @@
     <sys:String x:Key="S.BoardHint">分类栏从左到右、栏内从上到下决定 LML 加载顺序 · 拖动模组可换栏或排序</sys:String>
     <sys:String x:Key="S.CheckConflicts">检查冲突</sys:String>
     <sys:String x:Key="S.CheckConflictsTip">扫描已启用模组之间的同名文件</sys:String>
+    <sys:String x:Key="S.Refresh">刷新</sys:String>
+    <sys:String x:Key="S.RefreshTip">重新扫描模组目录，发现新增的模组</sys:String>
     <sys:String x:Key="S.SortAZ">名称 A→Z</sys:String>
     <sys:String x:Key="S.SortAZTip">按名称重排每个分类栏内的 LML 模组</sys:String>
     <sys:String x:Key="S.Profiles">模组包</sys:String>

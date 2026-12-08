@@ -95,6 +95,10 @@ public static partial class Loc
         ["提示"] = "Notice",
         ["确定"] = "OK",
         ["取消"] = "Cancel",
+        ["已重新扫描模组，没有发现变化。"] = "Rescanned the mods folder — no changes.",
+        ["已重新扫描：发现 {0} 个新模组（默认不勾选，标记为“新”）。"] =
+            "Rescanned: {0} new mods found (left disabled and marked “new”).",
+        ["已重新扫描：{0} 个模组已不在目录中。"] = "Rescanned: {0} mods are no longer in the folder.",
         ["检查模组冲突"] = "Check mod conflicts",
         ["同名文件通常由加载顺序靠后的模组覆盖；相关模组已在看板中标记。"] =
             "Files with the same name are normally overwritten by mods later in load order; affected mods are marked on the board.",

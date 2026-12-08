@@ -644,6 +644,13 @@
                     <Button Content="{DynamicResource S.DisableSelected}"
                             Style="{StaticResource SmallSecondaryButton}"
                             Command="{Binding DisableSelectedCommand}"
+                            Margin="0,0,10,0" />
+                    <Button x:Name="RefreshModsButton"
+                            Content="&#xE72C;"
+                            Style="{StaticResource IconButton}"
+                            Command="{Binding RefreshCommand}"
+                            ToolTip="{DynamicResource S.RefreshTip}"
+                            AutomationProperties.Name="{DynamicResource S.RefreshTip}"
                             Margin="0,0,14,0" />
                     <Border Width="1" Height="20" Background="{DynamicResource Border}" Margin="0,0,14,0" />
                     <Button Command="{Binding SaveCommand}" MinWidth="112">

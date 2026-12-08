@@ -20,6 +20,8 @@
     <sys:String x:Key="S.BoardHint">Ordem LML: esquerda → direita, cima → baixo. Arraste para mover.</sys:String>
     <sys:String x:Key="S.CheckConflicts">Verificar conflitos</sys:String>
     <sys:String x:Key="S.CheckConflictsTip">Procurar arquivos com nomes iguais nos mods ativos</sys:String>
+    <sys:String x:Key="S.Refresh">Atualizar</sys:String>
+    <sys:String x:Key="S.RefreshTip">Reexaminar a pasta de mods para encontrar mods novos</sys:String>
     <sys:String x:Key="S.SortAZ">Nome A–Z</sys:String>
     <sys:String x:Key="S.SortAZTip">Ordenar por nome os mods LML de cada categoria</sys:String>
     <sys:String x:Key="S.Profiles">Pacotes de mods</sys:String>
